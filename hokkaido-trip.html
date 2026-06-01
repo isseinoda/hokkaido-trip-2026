@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚐 北海道一周キャンピングカー旅 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+:root {
+  --blue:#0D47A1; --blue2:#1565C0; --blue-light:#E3F0FF;
+  --green:#1B5E20; --green2:#2E7D32;
+  --red:#B71C1C; --orange:#E65100; --yellow:#F57F17;
+  --bg:#EBF4FF; --card:#fff;
+  --text:#0D1B2A; --muted:#607D8B; --border:#CFE2FF;
+  --radius:16px; --shadow:0 4px 20px rgba(13,71,161,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,'Hiragino Sans','Meiryo',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:15px}
+
+/* TOOLBAR */
+#toolbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);padding:9px 16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.tbar-title{font-weight:800;color:var(--blue);flex:1;min-width:180px;font-size:13px}
+.btn{padding:7px 13px;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-green{background:var(--green2);color:#fff}
+.btn-gray{background:#f0f4f8;color:var(--text)}
+.btn-warn{background:#FFF3E0;color:var(--orange);border:1.5px solid var(--orange)}
+.btn-warn-active{background:#FFF9C4;color:var(--yellow);border:2px solid var(--yellow)}
+.edit-hint{font-size:11px;color:var(--orange);display:none}
+body.edit-mode .edit-hint{display:inline}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,#0A1628 0%,#0D47A1 35%,#1B5E20 70%,#0A1628 100%);color:#fff;padding:72px 20px 52px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E")}
+.hero-inner{position:relative;z-index:1;max-width:820px;margin:0 auto}
+.hero-icon{font-size:60px;margin-bottom:14px}
+.hero h1{font-size:clamp(26px,5vw,50px);font-weight:900;letter-spacing:-1px;margin-bottom:10px}
+.hero-sub{font-size:clamp(15px,3vw,21px);opacity:.85;margin-bottom:28px}
+.hero-badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:7px 16px;border-radius:50px;font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
+
+/* NAV */
+.nav-wrap{background:#fff;border-bottom:2px solid var(--border);position:sticky;top:51px;z-index:100;overflow-x:auto;scrollbar-width:none}
+.nav-wrap::-webkit-scrollbar{display:none}
+.nav-tabs{display:flex;padding:0 12px}
+.ntab{padding:13px 16px;border:none;background:none;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s}
+.ntab:hover{color:var(--blue)}
+.ntab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* LAYOUT */
+.container{max-width:920px;margin:0 auto;padding:32px 18px}
+.section{margin-bottom:44px}
+.sec-title{font-size:21px;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.sec-title::after{content:'';flex:1;height:2px;background:linear-gradient(to right,var(--border),transparent)}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card+.card{margin-top:14px}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{padding:10px 15px;text-align:left;font-weight:700;color:#fff}
+.tbl td{padding:10px 15px;border-bottom:1px solid var(--border)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f5f9ff}
+.tbl-blue th{background:var(--blue)}
+.tbl-green th{background:var(--green2)}
+.tbl-dark th{background:#263238}
+.tbl-total td{background:#EBF4FF!important;font-weight:800;border-top:2px solid var(--blue)!important}
+.tbl-highlight td{background:#FFFDE7;font-weight:700}
+.info-tbl td:first-child{font-weight:700;color:var(--blue);width:160px;white-space:nowrap}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal-day{text-align:center;padding:12px 6px;border-radius:12px;background:var(--blue-light);border:1px solid var(--border)}
+.cal-day.sw{background:#FFF8E1;border:2px solid var(--yellow)}
+.cal-date{font-size:11px;color:var(--muted)}
+.cal-label{font-weight:800;font-size:15px;margin:4px 0}
+.cal-tag{font-size:10px;color:var(--blue)}
+.cal-day.sw .cal-date,.cal-day.sw .cal-tag{color:var(--orange)}
+
+/* DAY CARDS */
+.day-cards{display:flex;flex-direction:column;gap:16px}
+.day-card{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border)}
+.day-hdr{padding:15px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s;user-select:none}
+.day-hdr:hover{background:#f8fbff}
+.day-num{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;flex-shrink:0}
+.d1 .day-num{background:linear-gradient(135deg,#1565C0,#42A5F5)}
+.d2 .day-num{background:linear-gradient(135deg,#2E7D32,#66BB6A)}
+.d3 .day-num{background:linear-gradient(135deg,#4527A0,#AB47BC)}
+.d4 .day-num{background:linear-gradient(135deg,#C62828,#EF5350)}
+.d5 .day-num{background:linear-gradient(135deg,#E65100,#FFA726)}
+.d6 .day-num{background:linear-gradient(135deg,#00695C,#26A69A)}
+.d7 .day-num{background:linear-gradient(135deg,#AD1457,#EC407A)}
+.day-info{flex:1}
+.day-ttl{font-weight:800;font-size:15px}
+.day-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.day-chev{font-size:16px;color:var(--muted);transition:transform .2s}
+.day-card.open .day-chev{transform:rotate(180deg)}
+.day-body{display:none;padding:0 18px 18px;border-top:1px solid var(--border)}
+.day-card.open .day-body{display:block}
+.day-items{display:flex;flex-direction:column;gap:11px;padding-top:14px}
+.day-item{display:flex;gap:10px;align-items:flex-start}
+.dico{width:30px;height:30px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.dlbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.dtxt{font-size:14px;margin-top:2px}
+
+/* FOOD GRID */
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.food-card{background:var(--bg);border-radius:12px;padding:15px;border:1px solid var(--border)}
+.food-day{font-weight:800;font-size:12px;color:var(--blue);margin-bottom:3px}
+.food-place{font-size:11px;color:var(--muted);margin-bottom:7px}
+
+/* ROUTE MAP */
+.route-map{background:#0A1628;color:#7ECEF4;border-radius:var(--radius);padding:26px;font-family:'Courier New',monospace;font-size:14px;line-height:2;overflow-x:auto}
+
+/* CHECKLIST */
+.checklist{list-style:none;display:flex;flex-direction:column;gap:7px}
+.chk-item{display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:var(--bg);border-radius:10px;border:1px solid var(--border);transition:.15s}
+.chk-item:hover{background:#E3F0FF}
+.chk-item input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--blue);flex-shrink:0;margin-top:3px}
+.chk-item.checked{opacity:.55}
+.chk-item.checked .chk-lbl{text-decoration:line-through;color:var(--muted)}
+.chk-lbl{cursor:pointer;flex:1;font-size:14px}
+.urg{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;flex-shrink:0;white-space:nowrap}
+.urg-r{background:#FFEBEE;color:#B71C1C}
+.urg-y{background:#FFF8E1;color:#E65100}
+.urg-g{background:#E8F5E9;color:#2E7D32}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:18px}
+.prog-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.prog-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(to right,var(--blue),#42A5F5);border-radius:4px;transition:width .4s}
+
+/* CALLOUT */
+.callout{border-radius:0 12px 12px 0;padding:13px 18px;font-size:14px;margin:14px 0;border-left:4px solid}
+.callout-blue{background:#EBF4FF;border-color:var(--blue)}
+.callout-warn{background:#FFF8E1;border-color:var(--yellow)}
+.callout-danger{background:#FFEBEE;border-color:var(--red)}
+.callout-ok{background:#E8F5E9;border-color:var(--green2)}
+
+/* CONCEPT BOX */
+.concept{background:linear-gradient(135deg,#0A1628,#1565C0);color:#fff;border-radius:var(--radius);padding:40px 32px;text-align:center}
+.concept-q{font-size:clamp(15px,3vw,21px);font-weight:600;line-height:2.1;opacity:.95}
+
+/* EDIT MODE */
+body.edit-mode [data-e]{outline:2px dashed #F9A825;border-radius:4px;cursor:text;min-height:1em}
+body.edit-mode [data-e]:focus{outline:2px solid #F57F17;background:#FFFDE7}
+body:not(.edit-mode) [data-e]{cursor:default}
+
+/* AI FEATURE */
+.btn-ai{background:linear-gradient(135deg,#7B1FA2,#E91E63);color:#fff}
+.diff-old{background:#FFEBEE;text-decoration:line-through;color:#B71C1C;padding:2px 5px;border-radius:3px;display:inline-block;word-break:break-all}
+.diff-new{background:#E8F5E9;color:#1B5E20;padding:2px 5px;border-radius:3px;display:inline-block;word-break:break-all}
+.ai-loading-icon{animation:ai-pulse 1.2s infinite}
+@keyframes ai-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.9)}}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ai-chip{padding:5px 12px;border:1.5px solid var(--border);border-radius:20px;background:#f8fbff;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
+.ai-chip:hover{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
+.ai-modal-textarea{width:100%;height:100px;border:1px solid var(--border);border-radius:8px;padding:11px;font-size:14px;font-family:inherit;resize:vertical;margin:10px 0}
+.settings-label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px;color:var(--text)}
+.settings-input{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:14px;outline:none}
+.settings-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(13,71,161,.15)}
+.settings-select{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:14px;background:#fff;cursor:pointer}
+
+/* GMAP SECTION */
+.map-embed-wrap{border-radius:var(--radius);overflow:hidden;background:#e8f0fe;min-height:220px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--border)}
+.map-embed-wrap iframe{display:block;width:100%;height:460px;border:0}
+.map-placeholder{text-align:center;padding:32px 20px;color:var(--muted)}
+.map-placeholder .map-ph-icon{font-size:48px;margin-bottom:12px}
+.map-setup-steps{background:#f8fbff;border-radius:12px;padding:16px;margin-top:12px;font-size:13px}
+.map-setup-steps ol{padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--text)}
+
+/* LEAFLET MAP */
+#leafletMap{height:460px;width:100%;z-index:1}
+.map-tab{padding:6px 14px;border:1.5px solid var(--border);border-radius:20px;background:#fff;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);transition:.15s}
+.map-tab.active,.map-tab:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px;padding:10px 6px 4px}
+.map-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text)}
+.map-legend-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.spot-filter-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.spot-ftab{padding:6px 14px;border:1.5px solid var(--border);border-radius:20px;background:#fff;cursor:pointer;font-size:12px;font-weight:700;transition:.15s;color:var(--muted)}
+.spot-ftab:hover,.spot-ftab.active{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.spot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.spot-card{background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;transition:.15s;position:relative}
+.spot-card:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(13,71,161,.14)}
+.spot-card.done{opacity:.55}
+.spot-card.done .spot-name{text-decoration:line-through}
+.spot-top{display:flex;align-items:center;gap:8px}
+.spot-day-badge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;white-space:nowrap}
+.spot-cat-icon{font-size:16px}
+.spot-name{font-weight:800;font-size:14px;flex:1;line-height:1.3}
+.spot-name a{color:var(--text);text-decoration:none}
+.spot-name a:hover{color:var(--blue);text-decoration:underline}
+.spot-note{font-size:12px;color:var(--muted);line-height:1.5}
+.spot-actions{display:flex;gap:6px;align-items:center;margin-top:4px}
+.spot-done-btn{padding:4px 10px;border:1.5px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:11px;font-weight:700;transition:.15s}
+.spot-done-btn:hover{background:var(--bg)}
+.spot-edit-btn,.spot-del-btn{padding:4px 8px;border:none;border-radius:6px;cursor:pointer;font-size:12px;transition:.15s}
+.spot-edit-btn{background:#EBF4FF;color:var(--blue)}
+.spot-del-btn{background:#FFEBEE;color:var(--red)}
+.spot-empty{text-align:center;padding:40px;color:var(--muted);grid-column:1/-1}
+.spot-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spot-form-group{display:flex;flex-direction:column;gap:5px}
+.spot-form-group.full{grid-column:1/-1}
+.spot-form-label{font-size:12px;font-weight:700;color:var(--muted)}
+.spot-form-input{border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:14px;font-family:inherit;outline:none;width:100%}
+.spot-form-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(13,71,161,.12)}
+.day-badge-colors{--d1:#1565C0;--d2:#2E7D32;--d3:#7B1FA2;--d4:#C62828;--d5:#E65100;--d6:#00695C;--d7:#AD1457;--d0:#607D8B}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:var(--radius);padding:28px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto}
+.modal h3{margin-bottom:12px;font-size:18px}
+.modal textarea{width:100%;height:180px;border:1px solid var(--border);border-radius:8px;padding:11px;font-size:12px;font-family:monospace;resize:vertical;margin-bottom:12px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--blue);color:#fff;padding:11px 22px;border-radius:50px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:transform .3s,opacity .3s;opacity:0;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* FOOTER */
+footer{background:#0A1628;color:rgba(255,255,255,.55);text-align:center;padding:22px;font-size:12px;margin-top:60px}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .info-tbl td:first-child{width:110px;font-size:12px}
+  .hero{padding:48px 14px 36px}
+  .container{padding:20px 14px}
+  .tbl{font-size:12px}
+  .tbl td,.tbl th{padding:8px 10px}
+  .cal-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media print{
+  #toolbar,.nav-wrap{display:none}
+  .day-body{display:block!important}
+  .hero{background:none!important;color:#000!important;padding:20px}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <span class="tbar-title">🚐 北海道一周キャンピングカー旅 2026</span>
+  <span class="edit-hint">✏️ 任意のテキストをクリックして編集できます</span>
+  <button class="btn btn-warn" id="editBtn" onclick="toggleEdit()">✏️ 編集モード</button>
+  <button class="btn btn-gray" onclick="doExport()">📤 エクスポート</button>
+  <button class="btn btn-gray" onclick="showModal('importModal')">📥 インポート</button>
+  <button class="btn btn-blue" onclick="doShare()">🔗 URLシェア</button>
+  <button class="btn btn-ai" onclick="showAIModal()">🤖 AIに相談</button>
+  <button class="btn btn-gray" onclick="showModal('settingsModal')">⚙️ 設定</button>
+  <button class="btn btn-gray" onclick="window.print()">🖨️ 印刷</button>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-icon">🚐 🦞</div>
+    <h1>北海道一周キャンピングカー旅</h1>
+    <p class="hero-sub">みんなで北海道！8人・2台・7日間の大冒険</p>
+    <div class="hero-badges">
+      <span class="badge">📅 2026年 9/16〜9/22</span>
+      <span class="badge">👥 8人</span>
+      <span class="badge">🚐 キャンカー2台</span>
+      <span class="badge">🦞 北海道海鮮フルコース</span>
+      <span class="badge">📍 総走行 約1,960km</span>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="navTo(this,'basic')">📋 基本情報</button>
+    <button class="ntab" onclick="navTo(this,'route')">🗺️ ルート</button>
+    <button class="ntab" onclick="navTo(this,'costs')">💰 費用</button>
+    <button class="ntab" onclick="navTo(this,'food')">🍣 グルメ</button>
+    <button class="ntab" onclick="navTo(this,'spots')">🎯 観光</button>
+    <button class="ntab" onclick="navTo(this,'car')">🚐 車</button>
+    <button class="ntab" onclick="navTo(this,'camps')">🏕️ 宿泊</button>
+    <button class="ntab" onclick="navTo(this,'todos')">✅ やること</button>
+    <button class="ntab" onclick="navTo(this,'packing')">🎒 持ち物</button>
+    <button class="ntab" onclick="navTo(this,'gmap')">📍 マップ</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- 基本情報 -->
+<section class="section" id="basic">
+  <h2 class="sec-title">📋 基本情報</h2>
+  <div class="card">
+    <table class="tbl info-tbl">
+      <tr><td>旅行期間</td><td data-e contenteditable="false">2026年9月16日（火）〜 9月22日（火）／7日間</td></tr>
+      <tr><td>人数</td><td data-e contenteditable="false">8人</td></tr>
+      <tr><td>移動手段</td><td data-e contenteditable="false">キャンピングカー2台（キャブコン・4人就寝サイズ）</td></tr>
+      <tr><td>往路</td><td data-e contenteditable="false">羽田 → 新千歳空港（スカイマーク or エアドゥ早期割引）</td></tr>
+      <tr><td>復路</td><td data-e contenteditable="false">新千歳空港 → 羽田</td></tr>
+      <tr><td>ルート</td><td data-e contenteditable="false">新千歳発着・反時計回り一周</td></tr>
+      <tr><td>テーマ</td><td data-e contenteditable="false">🦞 北海道海鮮フルコース</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- カレンダー -->
+<section class="section">
+  <h2 class="sec-title">📅 日程カレンダー</h2>
+  <div class="card">
+    <div class="cal-grid">
+      <div class="cal-day"><div class="cal-date">9/16 火</div><div class="cal-label">Day 1</div><div class="cal-tag">出発・小樽</div></div>
+      <div class="cal-day"><div class="cal-date">9/17 水</div><div class="cal-label">Day 2</div><div class="cal-tag">稚内</div></div>
+      <div class="cal-day"><div class="cal-date">9/18 木</div><div class="cal-label">Day 3</div><div class="cal-tag">網走</div></div>
+      <div class="cal-day sw"><div class="cal-date">9/19 金</div><div class="cal-label">Day 4</div><div class="cal-tag">🔥SW開始 知床</div></div>
+      <div class="cal-day sw"><div class="cal-date">9/20 土</div><div class="cal-label">Day 5</div><div class="cal-tag">🔥帯広</div></div>
+      <div class="cal-day sw"><div class="cal-date">9/21 日</div><div class="cal-label">Day 6</div><div class="cal-tag">🔥函館🏨</div></div>
+      <div class="cal-day sw"><div class="cal-date">9/22 月</div><div class="cal-label">Day 7</div><div class="cal-tag">🔥帰宅</div></div>
+    </div>
+    <div class="callout callout-warn" style="margin-top:14px">🔥 9/19（金）〜9/22（月）はシルバーウィーク！キャンカー・ホテル・観光が大混雑。早めの予約を！</div>
+  </div>
+</section>
+
+<!-- ルート詳細 -->
+<section class="section" id="route">
+  <h2 class="sec-title">🗺️ 7日間ルート詳細</h2>
+  <div class="day-cards">
+
+    <!-- Day 1 -->
+    <div class="day-card d1">
+      <div class="day-hdr" onclick="toggleDay(this)">
+        <div class="day-num">1</div>
+        <div class="day-info">
+          <div class="day-ttl">出発 → 小樽 → 旭川</div>
+          <div class="day-meta">9/16（火）｜走行 約320km</div>
+        </div>
+        <span class="day-chev">▼</span>
+      </div>
+      <div class="day-body">
+        <div class="day-items">
+          <div class="day-item"><div class="dico">✈️</div><div><div class="dlbl">移動</div><div class="dtxt" data-e contenteditable="false">羽田 → 新千歳空港（午前便） → 小樽（約1時間） → 旭川（約3時間）</div></div></div>
+          <div class="day-item"><div class="dico">👀</div><div><div class="dlbl">見どころ</div><div class="dtxt" data-e contenteditable="false">小樽で昼海鮮ランチ（寿司・海鮮丼）、運河・北のウォール街散策</div></div></div>
+          <div class="day-item"><div class="dico">🍣</div><div><div class="dlbl">食事</div><div class="dtxt" data-e contenteditable="false">小樽の回転寿司 or 海鮮丼ランチ</div></div></div>
+          <div class="day-item"><div class="dico">🏕️</div><div><div class="dlbl">宿泊</div><div class="dtxt" data-e contenteditable="false">旭川近郊キャンプ場泊（翌日稚内に備えて早め就寝）</div></div></div>
+          <div class="day-item"><div class="dico">📝</div><div><div class="dlbl">備考</div><div class="dtxt" data-e contenteditable="false">レンタル業者でキャンピングカー受け取り＆操作レクチャー</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card d2">
+      <div class="day-hdr" onclick="toggleDay(this)">
+        <div class="day-num">2</div>
+        <div class="day-info">
+          <div class="day-ttl">旭川 → 稚内 📍日本最北端</div>
+          <div class="day-meta">9/17（水）｜走行 約260km</div>
+        </div>
+        <span class="day-chev">▼</span>
+      </div>
+      <div class="day-body">
+        <div class="day-items">
+          <div class="day-item"><div class="dico">🚗</div><div><div class="dlbl">移動</div><div class="dtxt" data-e contenteditable="false">旭川 → 稚内（約3.5時間）</div></div></div>
+          <div class="day-item"><div class="dico">👀</div><div><div class="dlbl">見どころ</div><div class="dtxt" data-e contenteditable="false">宗谷岬（日本最北端の地の碑）📍、稚内公園・防波堤ドーム、サロベツ原野</div></div></div>
+          <div class="day-item"><div class="dico">🦔</div><div><div class="dlbl">食事</div><div class="dtxt" data-e contenteditable="false">夕食はウニ丼！稚内は利尻・礼文産ウニの集積地</div></div></div>
+          <div class="day-item"><div class="dico">🏕️</div><div><div class="dlbl">宿泊</div><div class="dtxt" data-e contenteditable="false">稚内RVパーク or キャンプ場泊</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card d3">
+      <div class="day-hdr" onclick="toggleDay(this)">
+        <div class="day-num">3</div>
+        <div class="day-info">
+          <div class="day-ttl">稚内 → オホーツク海沿い → 網走</div>
+          <div class="day-meta">9/18（木）｜走行 約320km</div>
+        </div>
+        <span class="day-chev">▼</span>
+      </div>
+      <div class="day-body">
+        <div class="day-items">
+          <div class="day-item"><div class="dico">🚗</div><div><div class="dlbl">移動</div><div class="dtxt" data-e contenteditable="false">稚内 → サロマ湖 → 網走（約5時間）</div></div></div>
+          <div class="day-item"><div class="dico">👀</div><div><div class="dlbl">見どころ</div><div class="dtxt" data-e contenteditable="false">オロロンライン（日本海側絶景ドライブ）🚗、サロマ湖（日本最大の汽水湖）、網走監獄博物館、流氷館（-15℃体験）🧊</div></div></div>
+          <div class="day-item"><div class="dico">🦀</div><div><div class="dlbl">食事</div><div class="dtxt" data-e contenteditable="false">網走産の海鮮で夕食（ホタテ・カニ）</div></div></div>
+          <div class="day-item"><div class="dico">🏕️</div><div><div class="dlbl">宿泊</div><div class="dtxt" data-e contenteditable="false">道立オホーツク公園キャンプ場 or 網走近郊</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card d4">
+      <div class="day-hdr" onclick="toggleDay(this)">
+        <div class="day-num">4</div>
+        <div class="day-info">
+          <div class="day-ttl">網走 → 知床（ウトロ）🐻 観光メイン</div>
+          <div class="day-meta">9/19（金）シルバーウィーク初日｜走行 約70km ★最短移動日</div>
+        </div>
+        <span class="day-chev">▼</span>
+      </div>
+      <div class="day-body">
+        <div class="callout callout-danger">⚠️ SWで知床クルーズは大混雑。<strong>前日までに要予約！</strong></div>
+        <div class="day-items">
+          <div class="day-item"><div class="dico">🚗</div><div><div class="dlbl">移動</div><div class="dtxt" data-e contenteditable="false">網走 → 知床ウトロ（約1.5時間）</div></div></div>
+          <div class="day-item"><div class="dico">🌲</div><div><div class="dlbl">見どころ</div><div class="dtxt" data-e contenteditable="false">知床五湖ガイドツアー（高架木道は予約不要）、知床クルーズ（ヒグマ・鷲・鮭）🐻、知床峠（連山の絶景）</div></div></div>
+          <div class="day-item"><div class="dico">🍣</div><div><div class="dlbl">食事</div><div class="dtxt" data-e contenteditable="false">夕食は知床の海鮮！ウニ・イクラ・鮭を堪能</div></div></div>
+          <div class="day-item"><div class="dico">🏕️</div><div><div class="dlbl">宿泊</div><div class="dtxt" data-e contenteditable="false">知床・ウトロ近郊キャンプ場泊</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 5 -->
+    <div class="day-card d5">
+      <div class="day-hdr" onclick="toggleDay(this)">
+        <div class="day-num">5</div>
+        <div class="day-info">
+          <div class="day-ttl">知床 → 釧路 → 帯広</div>
+          <div class="day-meta">9/20（土）｜走行 約350km</div>
+        </div>
+        <span class="day-chev">▼</span>
+      </div>
+      <div class="day-body">
+        <div class="day-items">
+          <div class="day-item"><div class="dico">🚗</div><div><div class="dlbl">移動</div><div class="dtxt" data-e contenteditable="false">知床 → 釧路（約2.5時間） → 帯広（約2時間）</div></div></div>
+          <div class="day-item"><div class="dico">👀</div><div><div class="dlbl">見どころ</div><div class="dtxt" data-e contenteditable="false">釧路湿原タンチョウ観察（日本最大の湿原）🐦、釧路の炉端焼き文化の街並み、帯広・十勝平野</div></div></div>
+          <div class="day-item"><div class="dico">🔥</div><div><div class="dlbl">食事</div><div class="dtxt" data-e contenteditable="false">昼：釧路の炉端焼きランチ（サンマ・ホッケ・ししゃも）🔥  夕：帯広の豚丼（名物！）🍚</div></div></div>
+          <div class="day-item"><div class="dico">🏕️</div><div><div class="dlbl">宿泊</div><div class="dtxt" data-e contenteditable="false">帯広近郊キャンプ場 or 道の駅</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 6 -->
+    <div class="day-card d6">
+      <div class="day-hdr" onclick="toggleDay(this)">
+        <div class="day-num">6</div>
+        <div class="day-info">
+          <div class="day-ttl">帯広 → 函館 🌃 唯一のホテル泊！</div>
+          <div class="day-meta">9/21（日・敬老の日）｜走行 約250km</div>
+        </div>
+        <span class="day-chev">▼</span>
+      </div>
+      <div class="day-body">
+        <div class="callout callout-warn">⚠️ 敬老の日の夜なので函館ホテルは早めに予約必須</div>
+        <div class="day-items">
+          <div class="day-item"><div class="dico">🚗</div><div><div class="dlbl">移動</div><div class="dtxt" data-e contenteditable="false">帯広 → 函館（約3.5時間）</div></div></div>
+          <div class="day-item"><div class="dico">🌃</div><div><div class="dlbl">見どころ</div><div class="dtxt" data-e contenteditable="false">函館元町の洋館・坂道エリア、函館朝市（翌朝用に下見）🦀、函館山夜景ロープウェイ（日本三大夜景）🌃</div></div></div>
+          <div class="day-item"><div class="dico">🦀</div><div><div class="dlbl">食事</div><div class="dtxt" data-e contenteditable="false">夕食：函館の海鮮居酒屋でカニ・イカ・ウニ豪華ディナー</div></div></div>
+          <div class="day-item"><div class="dico">🏨</div><div><div class="dlbl">宿泊</div><div class="dtxt" data-e contenteditable="false">🏨 ホテル泊（函館） ← 唯一のホテル夜！ゆっくり温泉・シャワー</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 7 -->
+    <div class="day-card d7">
+      <div class="day-hdr" onclick="toggleDay(this)">
+        <div class="day-num">7</div>
+        <div class="day-info">
+          <div class="day-ttl">函館 → 小樽 → 札幌 → 新千歳 ✈️ 帰宅</div>
+          <div class="day-meta">9/22（月・国民の休日）｜走行 約390km</div>
+        </div>
+        <span class="day-chev">▼</span>
+      </div>
+      <div class="day-body">
+        <div class="callout callout-warn">⚠️ SW最終日で大混雑予想。キャンカー返却後はタクシーで空港へ</div>
+        <div class="day-items">
+          <div class="day-item"><div class="dico">🦐</div><div><div class="dlbl">朝食</div><div class="dtxt" data-e contenteditable="false">函館朝市で海鮮朝食！（朝イチで）🦐</div></div></div>
+          <div class="day-item"><div class="dico">👀</div><div><div class="dlbl">観光</div><div class="dtxt" data-e contenteditable="false">小樽の運河・ガラス工芸・かまぼこ ／ 札幌・大通公園・すすきのラーメン横丁</div></div></div>
+          <div class="day-item"><div class="dico">🍜</div><div><div class="dlbl">昼食</div><div class="dtxt" data-e contenteditable="false">札幌のすすきのラーメン横丁（〆の味噌ラーメン）🍜</div></div></div>
+          <div class="day-item"><div class="dico">✈️</div><div><div class="dlbl">帰宅</div><div class="dtxt" data-e contenteditable="false">夕方便で新千歳 → 羽田。お疲れ様でした！</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 費用概算 -->
+<section class="section" id="costs">
+  <h2 class="sec-title">💰 費用概算（1人あたり）</h2>
+  <div class="card">
+    <table class="tbl tbl-blue">
+      <thead><tr><th>カテゴリ</th><th>安め</th><th>高め</th><th>備考</th></tr></thead>
+      <tbody>
+        <tr><td>✈️ 飛行機（羽田↔新千歳）</td><td>25,000円</td><td>35,000円</td><td data-e contenteditable="false">スカイマーク・エアドゥ早期割引</td></tr>
+        <tr><td>🚐 キャンピングカー+保険</td><td>42,000円</td><td>60,000円</td><td data-e contenteditable="false">SWハイシーズン料金・2台分÷8人</td></tr>
+        <tr><td>🏕️ 宿泊（キャンプ5泊+ホテル1泊）</td><td>10,500円</td><td>12,500円</td><td data-e contenteditable="false">ホテルは函館のみ</td></tr>
+        <tr><td>⛽ ガソリン</td><td>11,000円</td><td>11,000円</td><td data-e contenteditable="false">2台×約1,960km÷8人</td></tr>
+        <tr><td>🛣️ 高速道路（ETC）</td><td>3,000円</td><td>3,000円</td><td data-e contenteditable="false">稚内・網走方面は高速なし</td></tr>
+        <tr><td>🍜 食費（外食1日1食+自炊）</td><td>28,000円</td><td>34,000円</td><td data-e contenteditable="false">海鮮攻め</td></tr>
+        <tr><td>🦅 観光費</td><td>12,000円</td><td>15,000円</td><td data-e contenteditable="false">知床クルーズ・夜景ロープウェイ等</td></tr>
+        <tr class="tbl-total"><td><strong>合計</strong></td><td><strong>131,500円</strong></td><td><strong>170,500円</strong></td><td>目安：約13万〜17万円</td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-blue" style="margin-top:14px">💡 <strong>目安：1人あたり約13万〜17万円</strong></div>
+  </div>
+</section>
+
+<!-- 海鮮グルメ計画 -->
+<section class="section" id="food">
+  <h2 class="sec-title">🍣 海鮮グルメ計画</h2>
+  <div class="food-grid">
+    <div class="food-card"><div class="food-day">Day 1</div><div class="food-place">📍 小樽</div><div data-e contenteditable="false">海鮮丼・回転寿司（余市産ウニ・ホタテ）</div></div>
+    <div class="food-card"><div class="food-day">Day 2</div><div class="food-place">📍 稚内</div><div data-e contenteditable="false">🦔 ウニ丼（利尻・礼文産）</div></div>
+    <div class="food-card"><div class="food-day">Day 3</div><div class="food-place">📍 網走</div><div data-e contenteditable="false">ホタテ・カニ</div></div>
+    <div class="food-card"><div class="food-day">Day 4</div><div class="food-place">📍 知床</div><div data-e contenteditable="false">🍣 ウニ・イクラ・鮭</div></div>
+    <div class="food-card"><div class="food-day">Day 5 昼</div><div class="food-place">📍 釧路</div><div data-e contenteditable="false">🔥 炉端焼き（サンマ・ホッケ）</div></div>
+    <div class="food-card"><div class="food-day">Day 5 夜</div><div class="food-place">📍 帯広</div><div data-e contenteditable="false">🍚 豚丼（十勝名物）</div></div>
+    <div class="food-card"><div class="food-day">Day 6</div><div class="food-place">📍 函館</div><div data-e contenteditable="false">🦀 カニ・イカ・ウニ豪華ディナー</div></div>
+    <div class="food-card"><div class="food-day">Day 7 朝</div><div class="food-place">📍 函館朝市</div><div data-e contenteditable="false">🦐 海鮮朝食</div></div>
+    <div class="food-card"><div class="food-day">Day 7 昼</div><div class="food-place">📍 札幌</div><div data-e contenteditable="false">🍜 〆の味噌ラーメン</div></div>
+  </div>
+</section>
+
+<!-- 観光スポット -->
+<section class="section" id="spots">
+  <h2 class="sec-title">🎯 観光スポット・チケット情報</h2>
+
+  <div class="card">
+    <h3 style="font-weight:800;margin-bottom:12px">🐻 知床（Day 4）</h3>
+    <div style="font-size:14px;display:flex;flex-direction:column;gap:10px">
+      <div><strong>知床五湖</strong>：高架木道は無料・予約不要。地上遊歩道はガイドツアー必須（<span data-e contenteditable="false">3,300円〜</span>）</div>
+      <div><strong>知床クルーズ</strong>：<span data-e contenteditable="false">3,500〜5,000円／人</span>。「ヒグマの浜コース」がおすすめ（ヒグマ・鷲が見られる）</div>
+      <div class="callout callout-danger">⚠️ 知床クルーズは天候キャンセルあり。SW期間は混雑するため前日までに予約推奨！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-weight:800;margin-bottom:12px">🧊 網走（Day 3）</h3>
+    <div style="font-size:14px;display:flex;flex-direction:column;gap:10px">
+      <div><strong>網走監獄博物館</strong>：大人 <span data-e contenteditable="false">1,500円</span>（野外博物館・明治時代の刑務所施設）</div>
+      <div><strong>流氷館</strong>：大人 <span data-e contenteditable="false">770円</span>（-15℃の展示室で流氷体験）</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-weight:800;margin-bottom:12px">🌃 函館（Day 6）</h3>
+    <div style="font-size:14px;display:flex;flex-direction:column;gap:10px">
+      <div><strong>函館山夜景ロープウェイ</strong>：往復大人 <span data-e contenteditable="false">1,800円</span>。混雑時は行列。19〜20時がベスト</div>
+      <div><strong>元町エリア</strong>：旧函館区公会堂・ハリストス正教会（無料散策）</div>
+    </div>
+  </div>
+</section>
+
+<!-- キャンピングカー -->
+<section class="section" id="car">
+  <h2 class="sec-title">🚐 キャンピングカー情報</h2>
+
+  <div class="card">
+    <h3 style="font-weight:800;margin-bottom:12px">車種：キャブコン（キャビンコンバージョン）</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;font-size:14px">
+      <div style="background:var(--bg);padding:12px;border-radius:10px">🛏️ <strong>就寝</strong><br>4人（バンクベッド+後部）</div>
+      <div style="background:var(--bg);padding:12px;border-radius:10px">❄️ <strong>設備</strong><br>冷蔵庫・電子レンジ・シンク・テーブル</div>
+      <div style="background:var(--bg);padding:12px;border-radius:10px">⛽ <strong>燃費</strong><br>約7〜8km/L</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-weight:800;margin-bottom:12px">候補レンタル業者（2台同時確保が必須）</h3>
+    <table class="tbl tbl-dark">
+      <thead><tr><th>業者</th><th>1台概算（7日・保険込）</th><th>新千歳アクセス</th><th>ETC</th></tr></thead>
+      <tbody>
+        <tr><td>キャンピングラボ（札幌）</td><td data-e contenteditable="false">約149,000円</td><td>配車1.1万円要</td><td>要確認</td></tr>
+        <tr><td>TOMO CAMPERS（千歳）</td><td data-e contenteditable="false">約170,500円</td><td>✅ 送迎無料</td><td>要確認</td></tr>
+        <tr><td>新千歳CRC</td><td data-e contenteditable="false">SW料金次第</td><td>✅ 送迎無料</td><td>✅ 標準装備</td></tr>
+      </tbody>
+    </table>
+    <div class="callout callout-danger" style="margin-top:14px">🔴 <strong>今すぐ予約必須！</strong> SWで2台同時確保は枠が埋まりやすい。今すぐ空き確認を！</div>
+  </div>
+</section>
+
+<!-- 宿泊スポット -->
+<section class="section" id="camps">
+  <h2 class="sec-title">🏕️ 宿泊スポット候補</h2>
+  <div class="card">
+    <table class="tbl tbl-green">
+      <thead><tr><th>泊</th><th>エリア</th><th>候補</th><th>料金目安</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>旭川</td><td data-e contenteditable="false">旭川近郊キャンプ場</td><td>無料〜500円/台</td></tr>
+        <tr><td>D2</td><td>稚内</td><td data-e contenteditable="false">稚内RVパーク</td><td>2,000〜3,000円/台</td></tr>
+        <tr><td>D3</td><td>網走</td><td data-e contenteditable="false">道立オホーツク公園</td><td>500〜1,000円/台</td></tr>
+        <tr><td>D4</td><td>知床</td><td data-e contenteditable="false">知床・岩尾別オートキャンプ場</td><td>2,000〜3,000円/台</td></tr>
+        <tr><td>D5</td><td>帯広</td><td data-e contenteditable="false">道の駅 or キャンプ場</td><td>無料〜1,000円/台</td></tr>
+        <tr class="tbl-highlight"><td>D6</td><td>函館</td><td data-e contenteditable="false">🏨 ホテル（唯一！）</td><td>8,000〜10,000円/人</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- やることリスト -->
+<section class="section" id="todos">
+  <h2 class="sec-title">✅ やることリスト</h2>
+  <div class="card">
+    <div class="prog-wrap">
+      <div class="prog-labels"><span>進捗</span><span id="todo-prog-txt">0 / 6 完了</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="todo-prog-fill" style="width:0%"></div></div>
+    </div>
+    <ul class="checklist" id="todo-list">
+      <li class="chk-item">
+        <input type="checkbox" id="t0" data-id="t0">
+        <label class="chk-lbl" for="t0" style="color:var(--red);font-weight:700">🔴 キャンピングカー2台の空き確認・予約（今すぐ！）<br><small style="font-weight:400;color:var(--text)">新千歳CRC ／ TOMO CAMPERS ／ キャンピングラボ（011-221-6789）</small></label>
+        <span class="urg urg-r">🔴 今すぐ</span>
+      </li>
+      <li class="chk-item">
+        <input type="checkbox" id="t1" data-id="t1">
+        <label class="chk-lbl" for="t1" style="color:var(--orange);font-weight:600">🟡 羽田→新千歳の航空券を検索・予約（スカイマーク・エアドゥ）</label>
+        <span class="urg urg-y">🟡 今月中</span>
+      </li>
+      <li class="chk-item">
+        <input type="checkbox" id="t2" data-id="t2">
+        <label class="chk-lbl" for="t2" style="color:var(--green2);font-weight:600">🟢 函館のホテルを9/21夜で予約</label>
+        <span class="urg urg-g">🟢 早めに</span>
+      </li>
+      <li class="chk-item">
+        <input type="checkbox" id="t3" data-id="t3">
+        <label class="chk-lbl" for="t3">知床クルーズの予約確認（天候キャンセルリスクあり）</label>
+        <span class="urg urg-y">🟡 早めに</span>
+      </li>
+      <li class="chk-item">
+        <input type="checkbox" id="t4" data-id="t4">
+        <label class="chk-lbl" for="t4">ETCカード2枚の準備確認</label>
+      </li>
+      <li class="chk-item">
+        <input type="checkbox" id="t5" data-id="t5">
+        <label class="chk-lbl" for="t5">HOKKAIDO LOVE! 道トクふりーぱすの検討（高速乗り放題）</label>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 持ち物チェックリスト -->
+<section class="section" id="packing">
+  <h2 class="sec-title">🎒 持ち物チェックリスト</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
+
+    <div class="card">
+      <h3 style="font-weight:800;margin-bottom:14px;color:var(--red)">🔴 必須</h3>
+      <ul class="checklist">
+        <li class="chk-item"><input type="checkbox" id="p0" data-id="p0"><label class="chk-lbl" for="p0">ETCカード（2台分）</label></li>
+        <li class="chk-item"><input type="checkbox" id="p1" data-id="p1"><label class="chk-lbl" for="p1">運転免許証（ドライバー全員）</label></li>
+        <li class="chk-item"><input type="checkbox" id="p2" data-id="p2"><label class="chk-lbl" for="p2">保険証</label></li>
+        <li class="chk-item"><input type="checkbox" id="p3" data-id="p3"><label class="chk-lbl" for="p3">クレジットカード・現金</label></li>
+        <li class="chk-item"><input type="checkbox" id="p4" data-id="p4"><label class="chk-lbl" for="p4">スマホ充電器・モバイルバッテリー</label></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 style="font-weight:800;margin-bottom:14px;color:var(--orange)">🏕️ キャンプ用品</h3>
+      <ul class="checklist">
+        <li class="chk-item"><input type="checkbox" id="p5" data-id="p5"><label class="chk-lbl" for="p5">寝袋（9月北海道は朝晩10℃以下！）</label></li>
+        <li class="chk-item"><input type="checkbox" id="p6" data-id="p6"><label class="chk-lbl" for="p6">枕・タオル</label></li>
+        <li class="chk-item"><input type="checkbox" id="p7" data-id="p7"><label class="chk-lbl" for="p7">着替え・防寒着（朝晩は冷える！）</label></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 style="font-weight:800;margin-bottom:14px;color:var(--green2)">🍳 食材・調理</h3>
+      <ul class="checklist">
+        <li class="chk-item"><input type="checkbox" id="p8" data-id="p8"><label class="chk-lbl" for="p8">食器・箸・コップ（車に確認）</label></li>
+        <li class="chk-item"><input type="checkbox" id="p9" data-id="p9"><label class="chk-lbl" for="p9">調味料セット</label></li>
+        <li class="chk-item"><input type="checkbox" id="p10" data-id="p10"><label class="chk-lbl" for="p10">朝食・昼食用食材（自炊用）</label></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ルートMAP -->
+<section class="section" id="map">
+  <h2 class="sec-title">🗺️ ルートMAP概要</h2>
+  <div class="route-map">新千歳空港
+  ↓（南西）
+<span style="color:#64B5F6">小樽</span> → <span style="color:#81C784">旭川</span>（Day1泊）
+  ↓（北上）
+<span style="color:#80DEEA">稚内</span>（Day2泊）← ★ 日本最北端！宗谷岬
+  ↓（東へ・オホーツク海沿い）
+<span style="color:#CE93D8">網走</span>（Day3泊）
+  ↓（東へ）
+<span style="color:#EF9A9A">知床・ウトロ</span>（Day4泊）
+  ↓（南西）
+<span style="color:#FFCC80">釧路</span> → <span style="color:#FFCC80">帯広</span>（Day5泊）
+  ↓（西へ・日高山脈越え）
+<span style="color:#80CBC4">函館</span>（Day6泊・🏨 ホテル）
+  ↓（北上）
+<span style="color:#64B5F6">小樽</span> → <span style="color:#64B5F6">札幌</span> → 新千歳空港
+
+総走行距離：約 <strong style="color:#FFD54F">1,960 km</strong></div>
+</section>
+
+<!-- GOOGLE MAPS セクション -->
+<section class="section" id="gmap">
+  <h2 class="sec-title">📍 みんなのGoogleマップスポット</h2>
+
+  <!-- 地図埋め込み -->
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <h3 style="font-weight:800;font-size:16px">🗺️ インタラクティブマップ</h3>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <button class="map-tab active" id="tabLeaflet" onclick="switchMapTab('leaflet')">🗺️ ルートマップ</button>
+        <button class="map-tab" id="tabMyMaps" onclick="switchMapTab('mymaps')" style="display:none">📍 My Maps</button>
+        <button class="btn btn-gray" style="font-size:12px" onclick="showModal('settingsModal')">⚙️ My MapsのURLを設定</button>
+      </div>
+    </div>
+    <!-- Leaflet Interactive Map -->
+    <div id="leafletMapWrap" style="border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)">
+      <div id="leafletMap"></div>
+      <div class="map-legend" id="mapLegend"></div>
+    </div>
+    <!-- My Maps Embed -->
+    <div id="myMapsWrap" style="display:none">
+      <div style="border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)">
+        <iframe id="mapIframe" style="display:block;width:100%;height:460px;border:0" allow="fullscreen" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- スポット一覧 -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <h3 style="font-weight:800;font-size:16px">📌 スポットリスト <span id="spot-count" style="font-size:13px;color:var(--muted);font-weight:400"></span></h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-green" onclick="openSpotModal(null)">＋ スポットを追加</button>
+        <button class="btn btn-blue" onclick="showModal('csvImportModal')">📤 CSVインポート</button>
+      </div>
+    </div>
+
+    <!-- フィルタータブ -->
+    <div class="spot-filter-tabs" id="spotFilterTabs">
+      <button class="spot-ftab active" data-filter="all" onclick="filterSpots(this,'all')">すべて</button>
+      <button class="spot-ftab" data-filter="0" onclick="filterSpots(this,'0')">📌 Day未定</button>
+      <button class="spot-ftab" data-filter="1" onclick="filterSpots(this,'1')">Day 1</button>
+      <button class="spot-ftab" data-filter="2" onclick="filterSpots(this,'2')">Day 2</button>
+      <button class="spot-ftab" data-filter="3" onclick="filterSpots(this,'3')">Day 3</button>
+      <button class="spot-ftab" data-filter="4" onclick="filterSpots(this,'4')">Day 4</button>
+      <button class="spot-ftab" data-filter="5" onclick="filterSpots(this,'5')">Day 5</button>
+      <button class="spot-ftab" data-filter="6" onclick="filterSpots(this,'6')">Day 6</button>
+      <button class="spot-ftab" data-filter="7" onclick="filterSpots(this,'7')">Day 7</button>
+    </div>
+
+    <div class="spot-grid" id="spotGrid">
+      <div class="spot-empty">スポットをまだ追加していません。<br>「＋ スポットを追加」から登録してください。</div>
+    </div>
+  </div>
+</section>
+
+<!-- コンセプト -->
+<section class="section">
+  <div class="concept">
+    <div style="font-size:40px;margin-bottom:16px">🚐 🦞 🌊</div>
+    <div class="concept-q" data-e contenteditable="false">
+      7日間かけて北海道をぐるっと一周。<br>
+      キャンピングカーで自由気ままに走り、<br>
+      日本最北端から知床の秘境まで、<br>
+      海鮮を食べ尽くす大学生最後の夏。
+    </div>
+    <div style="margin-top:20px;opacity:.65;font-size:13px">8名（早稲田大学） ／ 作成: 2026年4月</div>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<footer>
+  <p>🚐 北海道一周キャンピングカー旅 2026 ／ 8人・2台・7日間</p>
+  <p style="margin-top:4px">情報は2026年4月時点のものです。料金・時刻は変動する場合があります。</p>
+</footer>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="settingsModal">
+  <div class="modal" style="max-width:440px">
+    <h3>⚙️ AI設定</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:4px">Anthropic APIキーを入力するとAI相談機能が使えます。<br>キーはこのブラウザにのみ保存され、外部には送信されません。</p>
+    <label class="settings-label" for="apiKeyInput">Anthropic APIキー</label>
+    <input class="settings-input" type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+    <label class="settings-label" for="modelSelect">モデル</label>
+    <select class="settings-select" id="modelSelect">
+      <option value="claude-haiku-4-5-20251001">Claude Haiku（速い・低コスト）</option>
+      <option value="claude-sonnet-4-6">Claude Sonnet（高精度）</option>
+    </select>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <label class="settings-label" for="myMapsUrl">📍 Google My Maps 埋め込みURL</label>
+      <input class="settings-input" type="url" id="myMapsUrl" placeholder="https://www.google.com/maps/d/embed?mid=...">
+      <p style="font-size:11px;color:var(--muted);margin-top:5px">My Maps の「共有」→「埋め込む」から取得したURLを貼り付けてください</p>
+    </div>
+    <div class="modal-btns" style="margin-top:20px">
+      <button class="btn btn-gray" onclick="hideModal('settingsModal')">閉じる</button>
+      <button class="btn btn-blue" onclick="saveSettings()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI MODAL -->
+<div class="overlay" id="aiModal">
+  <div class="modal" style="max-width:580px">
+    <h3>🤖 AIに旅程を相談</h3>
+
+    <!-- Phase 1: 入力 -->
+    <div id="ai-input-phase">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">何が起きましたか？変更したいことを自由に書いてください。AIが現在のプランを読んで更新案を提案します。</p>
+      <div class="ai-chips">
+        <button class="ai-chip" onclick="setChip('Day 2で大幅な遅延が発生した。旭川から稚内への移動中に2時間ロスした。')">⏰ 遅延発生</button>
+        <button class="ai-chip" onclick="setChip('天気が悪くて屋外観光がスキップになった。代わりの案を考えて。')">🌧️ 天気悪化</button>
+        <button class="ai-chip" onclick="setChip('メンバーが1人欠席になり7人になった。費用の計算を更新して。')">👤 人数変更</button>
+        <button class="ai-chip" onclick="setChip('知床クルーズが満席で予約できなかった。代替の観光案を提案して。')">🚢 予約不可</button>
+        <button class="ai-chip" onclick="setChip('キャンピングカーのレンタル料金が変わった。費用概算を更新して。')">💰 費用変更</button>
+      </div>
+      <textarea class="ai-modal-textarea" id="aiInput" placeholder="例：旭川でキャンピングカーの受け取りに3時間かかってしまった。小樽に寄れなくなったが、その後の行程はどう調整すべき？"></textarea>
+      <div class="modal-btns">
+        <button class="btn btn-gray" onclick="hideModal('aiModal')">キャンセル</button>
+        <button class="btn btn-ai" onclick="runAI()">🤖 AIに相談する</button>
+      </div>
+    </div>
+
+    <!-- Phase 2: ローディング -->
+    <div id="ai-loading-phase" style="display:none;text-align:center;padding:40px 20px">
+      <div class="ai-loading-icon" style="font-size:52px;margin-bottom:16px">🤖</div>
+      <p style="font-weight:700;font-size:16px">AIが旅程を分析中...</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">現在のプランを読んで更新案を作成しています</p>
+    </div>
+
+    <!-- Phase 3: diff結果 -->
+    <div id="ai-result-phase" style="display:none">
+      <div id="ai-summary"></div>
+      <div id="ai-diff-count" style="font-size:13px;font-weight:700;color:var(--blue);margin:12px 0 4px"></div>
+      <div id="ai-diff-list" style="max-height:400px;overflow-y:auto"></div>
+      <div class="modal-btns" style="margin-top:14px">
+        <button class="btn btn-gray" onclick="showPhase('input')">← 戻る</button>
+        <button class="btn btn-blue" onclick="applyAllChanges()">✅ 選択した変更を適用</button>
+      </div>
+    </div>
+
+    <!-- Phase 4: エラー -->
+    <div id="ai-error-phase" style="display:none">
+      <div class="callout callout-danger" id="ai-error-msg" style="margin:12px 0"></div>
+      <div class="modal-btns">
+        <button class="btn btn-gray" onclick="showPhase('input')">← 戻る</button>
+        <button class="btn btn-blue" onclick="hideModal('aiModal');showModal('settingsModal')">⚙️ APIキーを設定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CSV IMPORT MODAL -->
+<div class="overlay" id="csvImportModal">
+  <div class="modal" style="max-width:540px">
+    <h3>📤 CSVからスポットを一括インポート</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Google Takeout のCSVファイルをアップロードして、スポットリストに一括登録します。</p>
+
+    <div style="background:#f8fbff;border-radius:12px;padding:14px;margin-bottom:14px;font-size:13px">
+      <p style="font-weight:700;margin-bottom:8px">📋 対応CSV形式</p>
+      <p style="margin:0;color:var(--muted)">タイトル、URL、座標（緯度,経度）、Day、カテゴリ、メモ が含まれたCSV</p>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:12px">※ 座標がない場合は住所欄に北海道内の住所を入力してください</p>
+    </div>
+
+    <label style="display:block;margin-bottom:12px">
+      <span style="font-weight:700;font-size:13px;color:var(--muted)">CSVファイル選択</span>
+      <input type="file" id="csvFileInput" accept=".csv,.txt" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--border);border-radius:8px">
+    </label>
+
+    <div id="csvPreview" style="display:none;background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px;font-size:12px;max-height:200px;overflow-y:auto">
+      <p style="font-weight:700;margin-bottom:6px">プレビュー（最初の5件）</p>
+      <div id="csvPreviewList"></div>
+    </div>
+
+    <div id="csvStats" style="display:none;background:#E8F5E9;border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px;color:#1B5E20">
+      <span id="csvStatsText"></span>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn btn-gray" onclick="hideModal('csvImportModal')">キャンセル</button>
+      <button class="btn btn-blue" id="csvImportBtn" onclick="doImportCSV()" style="display:none">✅ インポート</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPOT MODAL -->
+<div class="overlay" id="spotModal">
+  <div class="modal" style="max-width:520px">
+    <h3 id="spotModalTitle">📌 スポットを追加</h3>
+    <input type="hidden" id="spotEditId">
+    <div class="spot-modal-grid">
+      <div class="spot-form-group full">
+        <label class="spot-form-label">スポット名 *</label>
+        <input class="spot-form-input" id="spotName" placeholder="例：知床五湖">
+      </div>
+      <div class="spot-form-group">
+        <label class="spot-form-label">Day</label>
+        <select class="spot-form-input" id="spotDay">
+          <option value="0">📌 未定</option>
+          <option value="1">Day 1（9/16 小樽〜旭川）</option>
+          <option value="2">Day 2（9/17 稚内）</option>
+          <option value="3">Day 3（9/18 網走）</option>
+          <option value="4">Day 4（9/19 知床）</option>
+          <option value="5">Day 5（9/20 釧路〜帯広）</option>
+          <option value="6">Day 6（9/21 函館）</option>
+          <option value="7">Day 7（9/22 帰宅）</option>
+        </select>
+      </div>
+      <div class="spot-form-group">
+        <label class="spot-form-label">カテゴリ</label>
+        <select class="spot-form-input" id="spotCat">
+          <option value="sightseeing">👀 観光スポット</option>
+          <option value="food">🍣 食事・グルメ</option>
+          <option value="stay">🏕️ 宿泊・RVパーク</option>
+          <option value="shopping">🛍️ ショッピング</option>
+          <option value="other">📌 その他</option>
+        </select>
+      </div>
+      <div class="spot-form-group full">
+        <label class="spot-form-label">Google マップ URL</label>
+        <input class="spot-form-input" id="spotUrl" type="url" placeholder="https://maps.app.goo.gl/... または検索URL">
+      </div>
+      <div class="spot-form-group full">
+        <label class="spot-form-label">メモ・備考</label>
+        <input class="spot-form-input" id="spotNote" placeholder="例：高架木道は無料。予約不要。">
+      </div>
+    </div>
+    <div class="modal-btns" style="margin-top:18px">
+      <button class="btn btn-gray" onclick="hideModal('spotModal')">キャンセル</button>
+      <button class="btn btn-green" onclick="saveSpot()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="overlay" id="importModal">
+  <div class="modal">
+    <h3>📥 状態をインポート</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">エクスポートしたJSONを貼り付けてください</p>
+    <textarea id="importData" placeholder='{"checkboxes":{...},"texts":{...}}'></textarea>
+    <div class="modal-btns">
+      <button class="btn btn-gray" onclick="hideModal('importModal')">キャンセル</button>
+      <button class="btn btn-blue" onclick="doImport()">インポート</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="overlay" id="shareModal">
+  <div class="modal">
+    <h3>🔗 URLシェア</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">このURLをみんなにシェアすると、チェックボックスの状態を共有できます</p>
+    <textarea id="shareUrlText" readonly style="height:90px"></textarea>
+    <div class="modal-btns">
+      <button class="btn btn-gray" onclick="hideModal('shareModal')">閉じる</button>
+      <button class="btn btn-blue" onclick="copyShareUrl()">📋 コピー</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const STORE = 'hkd-trip-2026';
+
+// ── state ──────────────────────────────────────────────
+function readState() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {cb:{},tx:{}}; }
+  catch { return {cb:{},tx:{}}; }
+}
+
+function writeState() {
+  const s = {cb:{},tx:{}};
+  document.querySelectorAll('input[type=checkbox][data-id]').forEach(el => {
+    s.cb[el.dataset.id] = el.checked;
+  });
+  document.querySelectorAll('[data-e]').forEach((el,i) => {
+    const k = el.dataset.key || ('e'+i);
+    el.dataset.key = k;
+    s.tx[k] = el.innerHTML;
+  });
+  localStorage.setItem(STORE, JSON.stringify(s));
+}
+
+function applyState(s) {
+  if (!s) return;
+  if (s.cb) {
+    document.querySelectorAll('input[type=checkbox][data-id]').forEach(el => {
+      if (el.dataset.id in s.cb) {
+        el.checked = s.cb[el.dataset.id];
+        syncItem(el);
+      }
+    });
+  }
+  if (s.tx) {
+    document.querySelectorAll('[data-e]').forEach((el,i) => {
+      const k = el.dataset.key || ('e'+i);
+      el.dataset.key = k;
+      if (k in s.tx) el.innerHTML = s.tx[k];
+    });
+  }
+  updateTodoProg();
+}
+
+// ── edit mode ──────────────────────────────────────────
+let editMode = false;
+function toggleEdit() {
+  editMode = !editMode;
+  document.body.classList.toggle('edit-mode', editMode);
+  document.querySelectorAll('[data-e]').forEach(el => {
+    el.contentEditable = editMode ? 'true' : 'false';
+  });
+  const btn = document.getElementById('editBtn');
+  btn.textContent = editMode ? '💾 保存して終了' : '✏️ 編集モード';
+  btn.className = editMode ? 'btn btn-warn-active' : 'btn btn-warn';
+  if (!editMode) { writeState(); toast('変更を保存しました ✅'); }
+}
+
+// ── checkboxes ─────────────────────────────────────────
+function syncItem(cb) {
+  cb.closest('.chk-item')?.classList.toggle('checked', cb.checked);
+}
+
+function updateTodoProg() {
+  const items = document.querySelectorAll('#todo-list input[type=checkbox]');
+  const done = [...items].filter(c => c.checked).length;
+  const pct = items.length ? Math.round(done/items.length*100) : 0;
+  document.getElementById('todo-prog-fill').style.width = pct+'%';
+  document.getElementById('todo-prog-txt').textContent = done+' / '+items.length+' 完了';
+}
+
+// ── day cards ──────────────────────────────────────────
+function toggleDay(hdr) {
+  hdr.closest('.day-card').classList.toggle('open');
+}
+
+// ── nav ────────────────────────────────────────────────
+function navTo(btn, id) {
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const el = document.getElementById(id);
+  if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 110, behavior:'smooth'});
+}
+
+// ── export ─────────────────────────────────────────────
+function doExport() {
+  writeState();
+  const blob = new Blob([JSON.stringify(readState(),null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hokkaido-trip-state.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('エクスポートしました 📤');
+}
+
+// ── import ─────────────────────────────────────────────
+function doImport() {
+  try {
+    const s = JSON.parse(document.getElementById('importData').value);
+    applyState(s);
+    localStorage.setItem(STORE, JSON.stringify(s));
+    hideModal('importModal');
+    toast('インポートしました 📥');
+  } catch { alert('JSONの形式が正しくありません'); }
+}
+
+// ── share URL ──────────────────────────────────────────
+function doShare() {
+  writeState();
+  const enc = btoa(unescape(encodeURIComponent(JSON.stringify(readState()))));
+  const url = location.origin + location.pathname + '#' + enc;
+  document.getElementById('shareUrlText').value = url;
+  showModal('shareModal');
+}
+
+function copyShareUrl() {
+  const ta = document.getElementById('shareUrlText');
+  ta.select();
+  document.execCommand('copy');
+  hideModal('shareModal');
+  toast('URLをコピーしました 📋');
+}
+
+// ── modal helpers ──────────────────────────────────────
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ── settings ───────────────────────────────────────────
+function saveSettings() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const model = document.getElementById('modelSelect').value;
+  const mapsUrl = document.getElementById('myMapsUrl').value.trim();
+  if (key) localStorage.setItem('ai-api-key', key);
+  localStorage.setItem('ai-model', model);
+  if (mapsUrl) localStorage.setItem('my-maps-url', mapsUrl);
+  renderMapEmbed();
+  hideModal('settingsModal');
+  toast('設定を保存しました ⚙️');
+}
+
+// ── My Maps embed ───────────────────────────────────────
+function renderMapEmbed() {
+  const url = localStorage.getItem('my-maps-url') || '';
+  const iframe = document.getElementById('mapIframe');
+  const myMapsTab = document.getElementById('tabMyMaps');
+  if (!iframe) return;
+
+  if (url) {
+    let embedUrl = url;
+    if (url.includes('/maps/d/') && !url.includes('/embed')) {
+      embedUrl = url.replace('/viewer', '/embed').replace('/edit', '/embed');
+      if (!embedUrl.includes('/embed')) embedUrl = embedUrl + (embedUrl.includes('?') ? '&' : '?') + 'output=embed';
+    }
+    iframe.src = embedUrl;
+    if (myMapsTab) myMapsTab.style.display = '';
+  } else {
+    if (myMapsTab) myMapsTab.style.display = 'none';
+  }
+}
+
+// ── Leaflet Interactive Map ──────────────────────────────────
+let _map = null;
+let _spotMarkers = [];
+
+const ROUTE_WAYPOINTS = [
+  { day:1, name:'新千歳空港 出発',           lat:42.7750, lon:141.6922 },
+  { day:1, name:'小樽（海鮮ランチ）',         lat:43.1907, lon:140.9947 },
+  { day:1, name:'旭川（Day 1 泊）',           lat:43.7707, lon:142.3650 },
+  { day:2, name:'稚内・宗谷岬 📍日本最北端', lat:45.4160, lon:141.6730 },
+  { day:3, name:'サロマ湖',                   lat:44.1500, lon:143.8833 },
+  { day:3, name:'網走（Day 3 泊）',           lat:44.0235, lon:144.2736 },
+  { day:4, name:'知床・ウトロ（Day 4 泊）',   lat:44.0777, lon:144.9988 },
+  { day:5, name:'釧路（炉端焼き）',           lat:42.9850, lon:144.3817 },
+  { day:5, name:'帯広（Day 5 泊）',           lat:42.9225, lon:143.1960 },
+  { day:6, name:'函館（Day 6 🏨 ホテル）',    lat:41.7686, lon:140.7288 },
+  { day:7, name:'小樽',                       lat:43.1907, lon:140.9947 },
+  { day:7, name:'札幌',                       lat:43.0618, lon:141.3544 },
+  { day:7, name:'新千歳空港 帰宅',            lat:42.7750, lon:141.6922 },
+];
+
+function initLeafletMap() {
+  if (_map || !window.L) return;
+  const mapEl = document.getElementById('leafletMap');
+  if (!mapEl) return;
+
+  _map = L.map('leafletMap');
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(_map);
+
+  // Route polyline
+  const latlngs = ROUTE_WAYPOINTS.map(w => [w.lat, w.lon]);
+  L.polyline(latlngs, { color:'#1565C0', weight:3, opacity:0.65, dashArray:'8,5' }).addTo(_map);
+
+  // Fit all waypoints in view
+  const bounds = L.latLngBounds(latlngs);
+  _map.fitBounds(bounds, { padding: [40, 40] });
+
+  // Waypoint markers
+  ROUTE_WAYPOINTS.forEach(w => {
+    const color = DAY_COLORS[w.day] || '#607D8B';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="background:${color};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.35);border:2px solid #fff">${w.day}</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+    });
+    L.marker([w.lat, w.lon], { icon })
+      .addTo(_map)
+      .bindPopup(`<div style="font-size:13px;line-height:1.6"><strong>${w.name}</strong><br><span style="color:${color};font-weight:700">Day ${w.day}</span></div>`);
+  });
+
+  buildMapLegend();
+  renderSpotMarkers();
+}
+
+function buildMapLegend() {
+  const el = document.getElementById('mapLegend');
+  if (!el) return;
+  const labels = ['','小樽→旭川','稚内','網走','知床','釧路→帯広','函館','帰宅'];
+  el.innerHTML = DAY_COLORS.slice(1).map((c, i) =>
+    `<span class="map-legend-item"><span class="map-legend-dot" style="background:${c}"></span>Day ${i+1} ${labels[i+1]||''}</span>`
+  ).join('');
+}
+
+function renderSpotMarkers() {
+  if (!_map) return;
+  _spotMarkers.forEach(m => _map.removeLayer(m));
+  _spotMarkers = [];
+  const catIcons = { sightseeing:'👀', food:'🍣', stay:'🏕️', shopping:'🛍️', other:'📌' };
+  _spots.forEach(s => {
+    if (s.lat == null || s.lon == null) return;
+    const color = DAY_COLORS[s.day] || DAY_COLORS[0];
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="background:${color};color:#fff;border-radius:8px;padding:3px 7px;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff;white-space:nowrap">${catIcons[s.cat]||'📌'}</div>`,
+      iconSize: [32, 28],
+      iconAnchor: [16, 14],
+    });
+    const m = L.marker([s.lat, s.lon], { icon })
+      .addTo(_map)
+      .bindPopup(`<div style="font-size:13px;line-height:1.6"><strong>${s.name}</strong><br><span style="color:${color};font-weight:700">${DAY_LABELS[s.day]||'未定'}</span>${s.note ? '<br><span style="font-size:12px">'+s.note+'</span>' : ''}</div>`);
+    _spotMarkers.push(m);
+  });
+}
+
+function switchMapTab(tab) {
+  const isLeaflet = tab === 'leaflet';
+  document.getElementById('leafletMapWrap').style.display = isLeaflet ? '' : 'none';
+  document.getElementById('myMapsWrap').style.display = isLeaflet ? 'none' : '';
+  document.getElementById('tabLeaflet').classList.toggle('active', isLeaflet);
+  document.getElementById('tabMyMaps').classList.toggle('active', !isLeaflet);
+  if (isLeaflet && _map) setTimeout(() => _map.invalidateSize(), 100);
+}
+
+// ── spots ───────────────────────────────────────────────
+const SPOTS_KEY = 'hkd-spots-2026';
+let _spots = [];
+let _spotFilter = 'all';
+
+const DAY_COLORS = ['#607D8B','#1565C0','#2E7D32','#7B1FA2','#C62828','#E65100','#00695C','#AD1457'];
+const DAY_LABELS = ['未定','Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7'];
+const CAT_MAP = {
+  sightseeing: '👀 観光',
+  food: '🍣 食事',
+  stay: '🏕️ 宿泊',
+  shopping: '🛍️ ショッピング',
+  other: '📌 その他'
+};
+
+function loadSpots() {
+  try { _spots = JSON.parse(localStorage.getItem(SPOTS_KEY)) || []; }
+  catch { _spots = []; }
+}
+
+function saveSpots() {
+  localStorage.setItem(SPOTS_KEY, JSON.stringify(_spots));
+}
+
+function renderSpots() {
+  const grid = document.getElementById('spotGrid');
+  const countEl = document.getElementById('spot-count');
+  if (!grid) return;
+
+  let filtered = _spotFilter === 'all'
+    ? _spots
+    : _spots.filter(s => String(s.day) === String(_spotFilter));
+
+  // Sort by day then name
+  filtered = [...filtered].sort((a, b) => (a.day - b.day) || a.name.localeCompare(b.name, 'ja'));
+
+  countEl.textContent = `（${_spots.length}件）`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="spot-empty">${_spotFilter === 'all' ? 'スポットをまだ追加していません。<br>「＋ スポットを追加」から登録してください。' : 'このDayのスポットはありません。'}</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(s => {
+    const color = DAY_COLORS[s.day] || DAY_COLORS[0];
+    const dayLabel = DAY_LABELS[s.day] || '未定';
+    const catLabel = CAT_MAP[s.cat] || '📌 その他';
+    const nameHtml = s.url
+      ? `<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`
+      : s.name;
+    return `
+    <div class="spot-card${s.done ? ' done' : ''}" id="sc-${s.id}">
+      <div class="spot-top">
+        <span class="spot-day-badge" style="background:${color}">${dayLabel}</span>
+        <span style="font-size:14px">${catLabel.split(' ')[0]}</span>
+        <div class="spot-name">${nameHtml}</div>
+      </div>
+      ${s.note ? `<div class="spot-note">${s.note}</div>` : ''}
+      <div class="spot-actions">
+        <button class="spot-done-btn" onclick="toggleSpotDone('${s.id}')">${s.done ? '↩️ 未訪問' : '✅ 訪問済'}</button>
+        <button class="spot-edit-btn" onclick="openSpotModal('${s.id}')">✏️</button>
+        <button class="spot-del-btn" onclick="deleteSpot('${s.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterSpots(btn, filter) {
+  _spotFilter = filter;
+  document.querySelectorAll('.spot-ftab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderSpots();
+}
+
+function openSpotModal(id) {
+  const spot = id ? _spots.find(s => s.id === id) : null;
+  document.getElementById('spotModalTitle').textContent = spot ? '✏️ スポットを編集' : '📌 スポットを追加';
+  document.getElementById('spotEditId').value = id || '';
+  document.getElementById('spotName').value = spot?.name || '';
+  document.getElementById('spotDay').value = String(spot?.day ?? 0);
+  document.getElementById('spotCat').value = spot?.cat || 'sightseeing';
+  document.getElementById('spotUrl').value = spot?.url || '';
+  document.getElementById('spotNote').value = spot?.note || '';
+  showModal('spotModal');
+  setTimeout(() => document.getElementById('spotName').focus(), 100);
+}
+
+function saveSpot() {
+  const name = document.getElementById('spotName').value.trim();
+  if (!name) { document.getElementById('spotName').focus(); return; }
+
+  const id = document.getElementById('spotEditId').value;
+  const data = {
+    id: id || Date.now().toString(),
+    name,
+    day: parseInt(document.getElementById('spotDay').value),
+    cat: document.getElementById('spotCat').value,
+    url: document.getElementById('spotUrl').value.trim(),
+    note: document.getElementById('spotNote').value.trim(),
+    done: id ? (_spots.find(s => s.id === id)?.done || false) : false
+  };
+
+  if (id) {
+    const idx = _spots.findIndex(s => s.id === id);
+    if (idx !== -1) _spots[idx] = data;
+  } else {
+    _spots.push(data);
+  }
+
+  saveSpots();
+  renderSpots();
+  renderSpotMarkers();
+  hideModal('spotModal');
+  toast(id ? 'スポットを更新しました ✏️' : 'スポットを追加しました 📌');
+}
+
+function deleteSpot(id) {
+  if (!confirm('このスポットを削除しますか？')) return;
+  _spots = _spots.filter(s => s.id !== id);
+  saveSpots();
+  renderSpots();
+  toast('スポットを削除しました');
+}
+
+function toggleSpotDone(id) {
+  const spot = _spots.find(s => s.id === id);
+  if (spot) { spot.done = !spot.done; saveSpots(); renderSpots(); }
+}
+
+// ── CSV IMPORT ──────────────────────────────────────────
+let _csvParsed = [];
+
+document.getElementById('csvFileInput')?.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const csv = evt.target.result;
+      const lines = csv.split('\n').map(l => l.trim()).filter(l => l);
+
+      if (lines.length < 2) {
+        alert('CSVファイルが空です');
+        return;
+      }
+
+      // ヘッダー行をパース
+      const header = parseCSVLine(lines[0]);
+      const dataLines = lines.slice(1);
+
+      // CSV行をパース
+      _csvParsed = [];
+      for (const line of dataLines) {
+        if (!line) continue;
+        const values = parseCSVLine(line);
+        const row = {};
+        header.forEach((h, i) => { row[h] = (values[i] || '').trim(); });
+        _csvParsed.push(row);
+      }
+
+      // プレビュー表示
+      const preview = document.getElementById('csvPreviewList');
+      preview.innerHTML = _csvParsed.slice(0, 5).map((r, i) => {
+        const title = r['タイトル'] || r['title'] || r['Name'] || r['名前'] || '(無名)';
+        const coords = r['座標'] || r['Coordinates'] || r['coordinates'] || '';
+        return `<div style="padding:6px;border-bottom:1px solid var(--border)">${i+1}. ${title} ${coords ? '✅' : '❓'}</div>`;
+      }).join('');
+      document.getElementById('csvPreview').style.display = '';
+
+      // 統計表示
+      const stats = document.getElementById('csvStatsText');
+      const coordCount = _csvParsed.filter(r => (r['座標'] || r['Coordinates'] || r['coordinates'])).length;
+      stats.textContent = `📊 合計 ${_csvParsed.length}件 ／ 座標あり ${coordCount}件 ／ 住所補完 ${_csvParsed.length - coordCount}件`;
+      document.getElementById('csvStats').style.display = '';
+
+      // インポートボタン表示
+      document.getElementById('csvImportBtn').style.display = '';
+
+    } catch (err) {
+      alert('CSVのパースに失敗しました: ' + err.message);
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+function parseCSVLine(line) {
+  // 簡易CSV パーサー（ダブルクオートと改行に対応）
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    const nextChar = line[i + 1];
+
+    if (char === '"') {
+      if (inQuotes && nextChar === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  result.push(current.trim());
+
+  return result;
+}
+
+function doImportCSV() {
+  if (_csvParsed.length === 0) {
+    alert('インポートするデータがありません');
+    return;
+  }
+
+  let imported = 0;
+  let failed = 0;
+
+  for (const row of _csvParsed) {
+    // ヘッダー名の複数パターンに対応
+    const title = row['タイトル'] || row['title'] || row['Name'] || row['名前'] || '';
+    const url = row['URL'] || row['url'] || row['Url'] || '';
+    const coords = row['座標'] || row['Coordinates'] || row['coordinates'] || '';
+    const address = row['住所'] || row['Address'] || row['address'] || '';
+    const dayStr = row['Day'] || row['day'] || row['曜日'] || '0';
+    const cat = row['カテゴリ'] || row['Category'] || row['category'] || 'other';
+    const memo = row['メモ'] || row['Memo'] || row['memo'] || row['備考'] || '';
+
+    if (!title) { failed++; continue; }
+
+    // Day を数値に変換
+    let day = 0;
+    if (dayStr && dayStr !== '0' && dayStr !== '') {
+      const dayMatch = dayStr.match(/\d+/);
+      if (dayMatch) day = parseInt(dayMatch[0]);
+      if (day > 7) day = 0; // 無効な日付
+    }
+
+    // 座標をパース（「緯度,経度」形式）
+    let lat = null, lon = null;
+    if (coords) {
+      const [latStr, lonStr] = coords.split(',').map(s => s.trim());
+      lat = parseFloat(latStr);
+      lon = parseFloat(lonStr);
+      if (isNaN(lat) || isNaN(lon)) { lat = null; lon = null; }
+    }
+
+    // スポットオブジェクト作成
+    const spot = {
+      id: Date.now().toString() + Math.random(),
+      name: title,
+      day: day,
+      cat: mapCategory(cat),
+      url: url,
+      note: memo || address, // アドレスをメモに含める
+      done: false,
+      address: address
+    };
+
+    _spots.push(spot);
+    imported++;
+  }
+
+  // 保存と再表示
+  saveSpots();
+  renderSpots();
+  hideModal('csvImportModal');
+
+  // 結果表示
+  toast(`✅ ${imported}件をインポート${failed > 0 ? ` (${failed}件失敗)` : ''}`);
+
+  // フォーム リセット
+  document.getElementById('csvFileInput').value = '';
+  _csvParsed = [];
+  document.getElementById('csvPreview').style.display = 'none';
+  document.getElementById('csvStats').style.display = 'none';
+  document.getElementById('csvImportBtn').style.display = 'none';
+}
+
+function mapCategory(cat) {
+  // 日本語と英語のカテゴリをマップ
+  const catMap = {
+    '観光': 'sightseeing', 'sightseeing': 'sightseeing', '観光スポット': 'sightseeing',
+    '食事': 'food', 'food': 'food', '飲食': 'food', 'グルメ': 'food',
+    '宿泊': 'stay', 'stay': 'stay', '宿': 'stay', 'RVパーク': 'stay',
+    '買い物': 'shopping', 'shopping': 'shopping', 'ショッピング': 'shopping',
+    'その他': 'other', 'other': 'other', '': 'other'
+  };
+  return catMap[cat] || 'other';
+}
+
+// ── AI feature ─────────────────────────────────────────
+let _pendingUpdates = [];
+let _originalPlan = {};
+
+function showAIModal() {
+  showPhase('input');
+  // Restore saved API key to input
+  const saved = localStorage.getItem('ai-api-key');
+  if (saved) document.getElementById('apiKeyInput').value = saved;
+  const savedModel = localStorage.getItem('ai-model') || 'claude-haiku-4-5-20251001';
+  document.getElementById('modelSelect').value = savedModel;
+  showModal('aiModal');
+}
+
+function setChip(text) {
+  document.getElementById('aiInput').value = text;
+  document.getElementById('aiInput').focus();
+}
+
+function showPhase(phase) {
+  ['input','loading','result','error'].forEach(p => {
+    const el = document.getElementById('ai-' + p + '-phase');
+    if (el) el.style.display = (p === phase) ? '' : 'none';
+  });
+}
+
+function extractTripPlan() {
+  const plan = {};
+  document.querySelectorAll('[data-e]').forEach(el => {
+    const key = el.dataset.key;
+    if (!key) return;
+    const dlbl = el.closest('.day-item')?.querySelector('.dlbl');
+    const tdFirst = el.closest('tr')?.querySelector('td:first-child');
+    const dayCard = el.closest('.day-card');
+    const dayTitle = dayCard?.querySelector('.day-ttl')?.textContent?.trim();
+    let label = '';
+    if (dayTitle && dlbl) label = dayTitle + ' > ' + dlbl.textContent.trim();
+    else if (tdFirst && tdFirst !== el) label = tdFirst.textContent.trim();
+    else {
+      const sec = el.closest('.section, .card');
+      label = sec?.querySelector('h2,h3')?.textContent?.trim() || key;
+    }
+    const content = el.innerText.trim();
+    if (content) plan[key] = { label, content };
+  });
+  return plan;
+}
+
+async function runAI() {
+  const apiKey = (document.getElementById('apiKeyInput').value.trim()) ||
+                 (localStorage.getItem('ai-api-key') || '');
+  if (!apiKey) {
+    showPhase('error');
+    document.getElementById('ai-error-msg').textContent =
+      '❌ APIキーが設定されていません。⚙️設定ボタンからAnthropicのAPIキーを入力してください。';
+    return;
+  }
+
+  const input = document.getElementById('aiInput').value.trim();
+  if (!input) { toast('相談内容を入力してください'); return; }
+
+  showPhase('loading');
+
+  _originalPlan = extractTripPlan();
+  const model = localStorage.getItem('ai-model') || 'claude-haiku-4-5-20251001';
+
+  const systemPrompt = `あなたは北海道キャンピングカー旅（2026年9月16-22日、8人、2台）のAIアシスタントです。
+旅行者が報告する変更・問題に対して、影響するセクションの具体的な更新案を提案してください。
+必ずupdate_trip_planツールを使って回答してください。変更不要な場合はupdatesを空配列にしてください。
+
+現在のプランデータ（key: {label, content}の形式）:
+${JSON.stringify(_originalPlan, null, 2)}`;
+
+  const tools = [{
+    name: 'update_trip_plan',
+    description: '旅行プランのセクションを更新する',
+    input_schema: {
+      type: 'object',
+      required: ['summary', 'updates'],
+      properties: {
+        summary: { type: 'string', description: '変更の概要と対応方針（日本語・2〜4文）' },
+        updates: {
+          type: 'array',
+          description: '変更する要素の一覧',
+          items: {
+            type: 'object',
+            required: ['key', 'new_content', 'reason'],
+            properties: {
+              key: { type: 'string', description: 'プランデータのkey（例: e5）' },
+              label: { type: 'string', description: 'セクション名（表示用）' },
+              new_content: { type: 'string', description: '更新後のテキスト（プレーンテキスト）' },
+              reason: { type: 'string', description: 'この変更の理由（1文）' }
+            }
+          }
+        }
+      }
+    }
+  }];
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 2048,
+        system: systemPrompt,
+        tools,
+        tool_choice: { type: 'any' },
+        messages: [{ role: 'user', content: input }]
+      })
+    });
+
+    if (!res.ok) {
+      let msg = 'API Error ' + res.status;
+      try { const e = await res.json(); msg = e.error?.message || msg; } catch {}
+      throw new Error(msg);
+    }
+
+    const data = await res.json();
+    const toolUse = data.content.find(b => b.type === 'tool_use');
+    if (!toolUse) throw new Error('AIからの応答が不正な形式です。もう一度お試しください。');
+
+    // Save API key if successfully used
+    localStorage.setItem('ai-api-key', apiKey);
+    showAIResult(toolUse.input);
+
+  } catch (e) {
+    showPhase('error');
+    document.getElementById('ai-error-msg').textContent = '❌ ' + e.message;
+  }
+}
+
+function showAIResult(result) {
+  showPhase('result');
+  document.getElementById('ai-summary').innerHTML =
+    `<div class="callout callout-ok" style="margin-bottom:10px">💡 ${result.summary}</div>`;
+
+  _pendingUpdates = result.updates || [];
+  const countEl = document.getElementById('ai-diff-count');
+  const listEl = document.getElementById('ai-diff-list');
+
+  if (_pendingUpdates.length === 0) {
+    countEl.textContent = '';
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:14px;padding:12px 0">変更が必要なセクションはありませんでした。</p>';
+    return;
+  }
+
+  countEl.textContent = `${_pendingUpdates.length}件の変更案（チェックを外すと適用しません）`;
+  listEl.innerHTML = _pendingUpdates.map((u, i) => {
+    const orig = _originalPlan[u.key]?.content || '（現在空欄）';
+    const label = u.label || _originalPlan[u.key]?.label || u.key;
+    return `<div class="card" style="margin:8px 0;padding:14px;font-size:13px">
+      <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
+        <input type="checkbox" class="diff-check" data-idx="${i}" checked style="margin-top:2px;width:16px;height:16px;flex-shrink:0;accent-color:var(--blue)">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;margin-bottom:8px;color:var(--text)">${label}</div>
+          <div style="margin-bottom:4px"><span class="diff-old">${orig}</span></div>
+          <div>→ <span class="diff-new">${u.new_content}</span></div>
+          <div style="color:var(--muted);font-size:11px;margin-top:6px">💬 ${u.reason}</div>
+        </div>
+      </label>
+    </div>`;
+  }).join('');
+}
+
+function applyAllChanges() {
+  const checked = [...document.querySelectorAll('.diff-check')]
+    .filter(c => c.checked)
+    .map(c => parseInt(c.dataset.idx));
+
+  let applied = 0;
+  checked.forEach(i => {
+    const u = _pendingUpdates[i];
+    const el = document.querySelector(`[data-e][data-key="${u.key}"]`);
+    if (el) { el.innerText = u.new_content; applied++; }
+  });
+
+  writeState();
+  hideModal('aiModal');
+  toast(`✅ ${applied}件の変更を適用しました`);
+  showPhase('input');
+  document.getElementById('aiInput').value = '';
+}
+
+// ── toast ──────────────────────────────────────────────
+let _toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── init ───────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Assign stable keys to editable elements before loading state
+  document.querySelectorAll('[data-e]').forEach((el,i) => {
+    if (!el.dataset.key) el.dataset.key = 'e'+i;
+  });
+
+  // Load from URL hash or localStorage
+  const hash = location.hash.slice(1);
+  if (hash) {
+    try {
+      applyState(JSON.parse(decodeURIComponent(escape(atob(hash)))));
+    } catch { applyState(readState()); }
+  } else {
+    applyState(readState());
+  }
+
+  // Checkbox listeners
+  document.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', () => { syncItem(cb); writeState(); updateTodoProg(); });
+    cb.addEventListener('click', e => e.stopPropagation());
+  });
+  document.querySelectorAll('.chk-lbl').forEach(l => l.addEventListener('click', e => e.stopPropagation()));
+
+  // Auto-save editable on blur
+  document.querySelectorAll('[data-e]').forEach(el => {
+    el.addEventListener('blur', writeState);
+    el.addEventListener('click', e => e.stopPropagation());
+  });
+
+  // Close modal on overlay click
+  document.querySelectorAll('.overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target===ov) ov.classList.remove('show'); });
+  });
+
+  // Restore settings inputs
+  const savedKey = localStorage.getItem('ai-api-key');
+  if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+  const savedModel = localStorage.getItem('ai-model');
+  if (savedModel) document.getElementById('modelSelect').value = savedModel;
+  const savedMapsUrl = localStorage.getItem('my-maps-url');
+  if (savedMapsUrl) document.getElementById('myMapsUrl').value = savedMapsUrl;
+
+  // Init spots and map
+  loadSpots();
+  renderSpots();
+  renderMapEmbed();
+  initLeafletMap();
+});
+</script>
+</body>
+</html>
